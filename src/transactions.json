@@ -1,0 +1,50 @@
+[
+  {
+    "id": "T001",
+    "date": "2026-11-01",
+    "kind": "income",
+    "category": "salary",
+    "amount": 2500.0,
+    "currency": "EUR"
+  },
+  {
+    "id": "T002",
+    "date": "2026-11-02",
+    "kind": "expense",
+    "category": "rent",
+    "amount": 745.0,
+    "currency": "EUR"
+  },
+  {
+    "id": "T003",
+    "date": "2026-11-06",
+    "kind": "expense",
+    "category": "food",
+    "amount": 108.42,
+    "currency": "EUR"
+  },
+  {
+    "id": "T004",
+    "date": "2026-11-07",
+    "kind": "expense",
+    "category": "coffee",
+    "amount": 2.75,
+    "currency": "EUR"
+  },
+  {
+    "id": "T005",
+    "date": "2026-11-08",
+    "kind": "income",
+    "category": "allowance",
+    "amount": 300.0,
+    "currency": "EUR"
+  },
+  {
+    "id": "T006",
+    "date": "2026-11-10",
+    "kind": "expense",
+    "category": "sports",
+    "amount": 14.99,
+    "currency": "EUR"
+  }
+]

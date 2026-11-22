@@ -1,0 +1,85 @@
+import argparse
+import sys
+from pathlib import Path
+from budget_manager import services, storage
+from budget_manager.validation import validate_row
+
+DATA_FILE = Path("transactions.json")
+
+def main():
+    parser = argparse.ArgumentParser(description="Personal Budget Manager")
+    commands = parser.add_subparsers(dest="command", required=True)
+    add = commands.add_parser("add")
+    add.add_argument("id")
+    add.add_argument("date")
+    add.add_argument("kind")
+    add.add_argument("category")
+    add.add_argument("amount")
+    add.add_argument("--currency", default="EUR")
+
+    list_command = commands.add_parser("list")
+    list_command.add_argument("--category")
+
+    commands.add_parser("summary")
+
+    import_command = commands.add_parser("import")
+    import_command.add_argument("csv_file")
+
+    backup = commands.add_parser("backup")
+    backup.add_argument("destination")
+
+    args = parser.parse_args()
+    transactions = storage.load_transactions(DATA_FILE)
+
+    if args.command == "add":
+        row = {
+            "id": args.id,
+            "date": args.date,
+            "kind": args.kind,
+            "category": args.category,
+            "amount": args.amount,
+            "currency": args.currency,
+        }
+        try:
+            new_transaction = validate_row(row)
+            services.add_transaction(transactions, new_transaction)
+        except ValueError as error:
+            print(f"error: {error}", file=sys.stderr)
+            sys.exit(1)
+        storage.save_transactions(DATA_FILE, transactions)
+        print(f"Transaction {new_transaction.id} was added.")
+    elif args.command == "list":
+        if args.category is not None:
+            transactions = services.filter_by_category(transactions, args.category)
+        for t in transactions:
+            print(f"{t.id} {t.date} {t.kind} {t.category} {t.amount} {t.currency}")
+
+    elif args.command == "summary":
+        summary = services.summarize(transactions)
+        print(f"Income: {round(summary['Income'], 2)}")
+        print(f"Expenses: {round(summary['Expenses'], 2)}")
+        print(f"Balance: {round(summary['Balance'], 2)}")
+        for category, total in services.totals_by_category(transactions).items():
+            print(f"{category}: {total}")
+    elif args.command == "import":
+        new_transactions, errors = storage.import_csv(args.csv_file)
+        added = 0
+        for t in new_transactions:
+            try:
+                services.add_transaction(transactions, t)
+                added += 1
+            except ValueError as error:
+                errors.append(str(error))
+        storage.save_transactions(DATA_FILE, transactions)
+        print(f"Imported {added} transactions")
+        for message in errors:
+            print(message, file=sys.stderr)
+    elif args.command == "backup":
+        if Path(args.destination).exists():
+            print(f"error: {args.destination} already exists", file=sys.stderr)
+            sys.exit(1)
+        storage.save_transactions(args.destination, transactions)
+        print(f"Backup saved to {args.destination}")
+
+if __name__ == "__main__":
+    main()
