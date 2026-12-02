@@ -29,7 +29,11 @@ def main():
     backup.add_argument("destination")
 
     args = parser.parse_args()
-    transactions = storage.load_transactions(DATA_FILE)
+    try:
+        transactions = storage.load_transactions(DATA_FILE)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        sys.exit(1)
 
     if args.command == "add":
         row = {

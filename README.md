@@ -65,12 +65,14 @@ Expected output:
 ```
 Test 1 passed: normal case
 Test 2 passed: amount boundary
-Test 3 passed: month boundary
+Test 3 passed: date boundary
+Test 4 passed: save and reload
 ```
 
 - Test 1 (normal): two valid transactions give a balance of 1755.0.
 - Test 2 (boundary): amount 0.01 is accepted, amount 0 is rejected.
 - Test 3 (boundary): month 12 is accepted, month 13 is rejected.
+- Test 4: two transactions saved to a JSON file and loaded back are identical.
 
 ## Project structure
 
@@ -98,3 +100,4 @@ budget-manager/
 - Only one currency (EUR) is supported, and totals do not convert currencies.
 - Transactions cannot be edited or deleted yet.
 - Importing a CSV whose header is not exactly `id,date,kind,category,amount,currency` stops with an error.
+- Leap years use a simple year % 4 rule, so 2100 would wrongly count as a leap year.

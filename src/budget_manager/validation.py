@@ -14,8 +14,15 @@ def validate_date(raw_date):
     month = int(date_parts[1])
     if month > 12 or month < 1:
         raise ValueError("Month must be between 1 and 12.")
+    day = int(date_parts[2])
+    year = int(date_parts[0])
+    days_per_mo = [31,28,31,30,31,30,31,31,30,31,30,31]
+    max_day = days_per_mo[month - 1]
+    if month == 2 and year % 4 == 0: #this is for leap years
+        max_day = 29
+    if day < 1 or day > max_day:
+        raise ValueError(f"Day must be between 1 and {max_day} in month {month}.")
     return date
-
 
 def validate_amount(raw_amount):
     try:

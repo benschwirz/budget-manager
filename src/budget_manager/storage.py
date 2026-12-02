@@ -17,7 +17,14 @@ def load_transactions(path):
         return[]
     with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
-    return [Transaction(d["id"], d["date"], d["kind"], d["category"], d["amount"], d["currency"]) for d in data]
+    transactions = []
+    for record_number, d in enumerate(data, start=1):
+        try:
+            transactions.append(validate_row(d))
+        except ValueError as error:
+            raise ValueError(f"Record {record_number} in {path}: {error}")
+    return transactions
+
 
 def import_csv(path):
     transactions = []

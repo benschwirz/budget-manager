@@ -1,5 +1,6 @@
 # AI Disclosure
 
+## Practice I
 Tool used: Claude (Anthropic), as a tutor during development.
 
 How it was used:
@@ -19,3 +20,8 @@ What I checked myself:
 - Ran the 3 tests and saw them pass
 - Wrote the sample CSV and checked that invalid rows get the right error message
 - Read and checked every line of code
+
+## Practice 2
+1. Implementing feedback from previous Practice:
+
+I used Claude (Anthropic) to go through the feedback with me and tell me where changes need to be made, but I fully made those changes myself.
