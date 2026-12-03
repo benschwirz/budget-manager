@@ -119,7 +119,7 @@ def main():
         percentages = analysis.category_percentages_4(valid)
         print("\n== Expense ranking (share = category expenses / total expenses in that currency) ==")
         if percentages.empty:
-            print("Category percentage: / - total expenses are 0")
+            print("Category percentage: N/A (total expenses are 0)")
         else:
             print(percentages)
     elif args.command == "filter":
