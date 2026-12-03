@@ -231,3 +231,7 @@ Test 5 passed: exporting and read back
 
 - No currency conversion: EUR and USD are reported separately.
 - Only EUR and USD are accepted.
+
+### Submitted commit
+
+Commit: `0302716`
