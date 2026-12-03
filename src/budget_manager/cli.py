@@ -1,10 +1,26 @@
 import argparse
 import sys
 from pathlib import Path
-from budget_manager import services, storage
+from budget_manager import services, storage, analysis
 from budget_manager.validation import validate_row
 
 DATA_FILE = Path("transactions.json")
+
+def load_valid(csv_file):
+    try:
+        df = analysis.load_csv(csv_file)
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        sys.exit(1)
+    valid, invalid = analysis.identify_invalid(df)
+    print(len(valid), len(invalid))
+    if not invalid.empty:
+        print("Invalid rows:")
+        print(invalid)
+    if valid.empty:
+        print("There are no valid transactions in this file.", file=sys.stderr)
+        sys.exit(1)
+    return valid
 
 def main():
     parser = argparse.ArgumentParser(description="Personal Budget Manager")
@@ -27,6 +43,16 @@ def main():
 
     backup = commands.add_parser("backup")
     backup.add_argument("destination")
+
+    analyse_command = commands.add_parser("analyse")
+    analyse_command.add_argument("csv_file")
+    filter_command = commands.add_parser("filter")
+    filter_command.add_argument("csv_file")
+    filter_command.add_argument("--month")
+    filter_command.add_argument("--category")
+    export_command = commands.add_parser("export")
+    export_command.add_argument("csv_file")
+    export_command.add_argument("--out", default="reports")
 
     args = parser.parse_args()
     try:
@@ -84,6 +110,35 @@ def main():
             sys.exit(1)
         storage.save_transactions(args.destination, transactions)
         print(f"Backup saved to {args.destination}")
+    elif args.command == "analyse":
+        valid= load_valid(args.csv_file)
+        print("\n== Overview per currency ==")
+        print(analysis.overview_1(valid))
+        print("\n== Monthly summary ==")
+        print(analysis.monthly_2(valid))
+        percentages = analysis.category_percentages_4(valid)
+        print("\n== Expense ranking (share = category expenses / total expenses in that currency) ==")
+        if percentages.empty:
+            print("Category percentage: / - total expenses are 0")
+        else:
+            print(percentages)
+    elif args.command == "filter":
+        valid = load_valid(args.csv_file)
+        filtered = analysis.filtered_view_5(valid, args.month, args.category)
+        if filtered.empty:
+            print("No matching transactions")
+        else:
+            print(filtered)
+    elif args.command == "export":
+        valid = load_valid(args.csv_file)
+        try:
+            monthly_path, ranking_path = analysis.export_views(valid, args.out, args.csv_file)
+        except ValueError as error:
+            print(f"error: {error}", file=sys.stderr)
+            sys.exit(1)
+        print(f"Monthly summary was saved in {monthly_path}")
+        print(f"Category ranking was saved in {ranking_path}")
+
 
 if __name__ == "__main__":
     main()

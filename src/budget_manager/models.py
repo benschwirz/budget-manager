@@ -1,6 +1,6 @@
 KINDS= ["income", "expense"]
 CATEGORIES = ["food", "transport", "leisure", "coffee", "salary", "allowance", "rent", "sports", "other"]
-CURRENCIES = ["EUR"]
+CURRENCIES = ["EUR", "USD"]
 
 class Transaction:
     def __init__(self, id, date, kind, category, amount, currency):

@@ -31,6 +31,8 @@ def validate_amount(raw_amount):
        raise ValueError("Amount must be a number.")
     if amount <= 0:
         raise ValueError("Please enter a positive amount.")
+    if not amount < float("inf"):
+        raise ValueError("Amount must be a finite number")
     return amount
 
 
