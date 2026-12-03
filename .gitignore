@@ -10,3 +10,4 @@ wheels/
 .venv
 transactions.json
 test4.json
+test_reports
