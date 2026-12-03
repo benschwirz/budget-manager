@@ -1,3 +1,10 @@
-## Design rationale
+## Design rationale (practice 1)
 
 One design choice for the personal budget manager is that everything that comes in goes through the validate_row function. It checks all six fields before a Transaction is created, regardless of which way the data enters the program (CSV import or add command). This ensures that invalid transactions never get into the list or the json file. To demonstrate this, 6 of the rows in the sample CSV are valid inputs, and the other 8 are invalid. These are rejected with a clear error message. However, it also entails trade-offs. With this design choice, every new way of entering data later has to remember to call the validate_row function. Data loaded from the JSON file is also checked with validate_row, so a hand-edited file can't bring in bad records.
+
+## Design rationale (practice 2)
+
+# Cleaning decision
+During Release 2 it is checked if an id appears more than once. In that case, all copies are rejected and not just the second one, since the program does not know which row is the real transaction. This follows the brief's suggestion to never silently correct ambiguous data. The trade-off is that a correct transaction can be rejected along with its duplicate, so the user has to manually fix it and run it again. However, invalid rows are only reported and never deleted from the original csv file.
+# Architectural Choice
+Secondly, analysis.py does not have its own validation rules, since each row goes through the same validate_row from practice 1, and pandas only does the analysis. This is because it is a single app and all functions (add, json load and csv analysis) agree on what is valid. The trade-off is that checking rows one by one in a loop is slower than pure pandas masks on very large files. For a personal budget that does not matter, since the volume is not as high.
